@@ -1,0 +1,56 @@
+{
+  "fixture_message_count": 68,
+  "temporal_isolation": [
+    {
+      "trigger": "T1",
+      "total_messages": 68,
+      "eligible_messages": 22,
+      "future_messages_excluded": 46,
+      "future_messages_visible_after_filter": 0,
+      "local_time": "2026-10-14T19:43:00+08:00"
+    },
+    {
+      "trigger": "T2",
+      "total_messages": 68,
+      "eligible_messages": 37,
+      "future_messages_excluded": 31,
+      "future_messages_visible_after_filter": 0,
+      "local_time": "2026-10-15T08:12:00+08:00"
+    },
+    {
+      "trigger": "T3",
+      "total_messages": 68,
+      "eligible_messages": 46,
+      "future_messages_excluded": 22,
+      "future_messages_visible_after_filter": 0,
+      "local_time": "2026-10-15T12:12:00+08:00"
+    },
+    {
+      "trigger": "T4",
+      "total_messages": 68,
+      "eligible_messages": 56,
+      "future_messages_excluded": 12,
+      "future_messages_visible_after_filter": 0,
+      "local_time": "2026-10-15T20:06:00+08:00"
+    },
+    {
+      "trigger": "T5",
+      "total_messages": 68,
+      "eligible_messages": 59,
+      "future_messages_excluded": 9,
+      "future_messages_visible_after_filter": 0,
+      "local_time": "2026-10-15T23:38:00+08:00"
+    },
+    {
+      "trigger": "T6",
+      "total_messages": 68,
+      "eligible_messages": 68,
+      "future_messages_excluded": 0,
+      "future_messages_visible_after_filter": 0,
+      "local_time": "2026-10-16T13:30:00+08:00"
+    }
+  ],
+  "automated_tests": "8 passed",
+  "provider": "offline mock only",
+  "external_api_cost_usd": 0
+}
