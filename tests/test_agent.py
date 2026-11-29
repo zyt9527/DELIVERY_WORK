@@ -52,3 +52,46 @@ def test_provider_adapter_keeps_exact_tts_script():
     from src.providers.siliconflow_provider import TTS_MODEL, TTS_VOICE
     assert 'CosyVoice2' in TTS_MODEL
     assert TTS_VOICE.startswith(TTS_MODEL + ':')
+
+def test_siliconflow_image_adapter_uses_synthetic_anchor_and_downloads(monkeypatch, tmp_path):
+    from src.providers import siliconflow_provider as sf
+    class Resp:
+        ok=True
+        headers={'x-siliconcloud-trace-id':'unit-test-trace'}
+        def json(self): return {'images':[{'url':'https://unit.test/generated.png'}], 'seed':20261014}
+        text=''
+    class ImgResp:
+        content=b'fake-png-bytes'
+        def raise_for_status(self): pass
+    captured={}
+    def post(url, **kwargs): captured.update(url=url, payload=kwargs['json']); return Resp()
+    def get(url, **kwargs): captured['download_url']=url; return ImgResp()
+    monkeypatch.setattr(sf, 'API_KEY', 'test-key')
+    monkeypatch.setattr(sf.requests, 'post', post)
+    monkeypatch.setattr(sf.requests, 'get', get)
+    out=tmp_path/'t1.png'
+    meta=sf.generate_image(build_plan('T1'), out)
+    assert captured['url'].endswith('/images/generations')
+    assert captured['payload']['image'].startswith('data:image/png;base64,')
+    assert out.read_bytes()==b'fake-png-bytes'
+    assert meta['request_id']=='unit-test-trace'
+
+def test_siliconflow_tts_adapter_uses_preset_voice_and_exact_script(monkeypatch, tmp_path):
+    from src.providers import siliconflow_provider as sf
+    class Resp:
+        ok=True
+        content=b'RIFF-fake-wav'
+        headers={'x-siliconcloud-trace-id':'tts-test-trace'}
+        text=''
+    captured={}
+    def post(url, **kwargs): captured.update(url=url, payload=kwargs['json']); return Resp()
+    monkeypatch.setattr(sf, 'API_KEY', 'test-key')
+    monkeypatch.setattr(sf.requests, 'post', post)
+    out=tmp_path/'t2.wav'
+    plan=build_plan('T2')
+    meta=sf.generate_voice(plan, out)
+    assert captured['url'].endswith('/audio/speech')
+    assert captured['payload']['voice']==sf.TTS_VOICE
+    assert plan['say'] in captured['payload']['input']
+    assert out.read_bytes()==b'RIFF-fake-wav'
+    assert meta['request_id']=='tts-test-trace'

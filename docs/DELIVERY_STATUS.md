@@ -8,7 +8,7 @@
 - [x] Made paid provider explicit opt-in; default remains mock to protect zero-budget requirement.
 - [x] Added environment-based API key configuration; no secrets committed.
 - [x] Added sales fact constraints, technical report, README and 11 tests.
-- [x] Verified 11/11 tests pass in the working environment.
+- [x] Verified 13/13 tests pass in the working environment.
 
 ## Not yet verified
 
