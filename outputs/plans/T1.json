@@ -55,19 +55,35 @@
   "chat_context": "m001 2026-10-14T04:50:00Z persona 救命 我午休跑去剪了个头发\nm002 2026-10-14T04:50:00Z persona 本来只想修一下 结果给我剪成锁骨发了 还剪了刘海\nm003 2026-10-14T04:51:00Z persona 刘海跟狗啃的一样 左边比右边短一截 我要哭了\nm004 2026-10-14T05:05:00Z user 哈哈哈哈 发来看看\nm005 2026-10-14T05:06:00Z persona 不发 丑 等长长了再说\nm006 2026-10-14T05:07:00Z persona 而且我今天穿的那件黄色卫衣 同事说我像一颗剥了一半的柠檬\nm007 2026-10-14T05:10:00Z user 柠檬配狗啃刘海 画面感有了\nm008 2026-10-14T05:11:00Z persona 你再笑 拉黑\nm009 2026-10-14T05:12:00Z persona 回去干活了 主管在后面晃\nm010 2026-10-14T10:40:00Z persona 下班！杭州又下雨了 鞋全湿了\nm011 2026-10-14T10:41:00Z persona 瑜伽课翘了 下雨不想动\nm012 2026-10-14T10:42:00Z persona 阿圆说楼下新开了家跷脚牛肉 我们去吃这个\nm013 2026-10-14T10:50:00Z user 跷脚牛肉是什么\nm014 2026-10-14T10:52:00Z persona 我们乐山的！！一大锅牛杂汤 牛肉 毛肚 牛肠 还放了草药 捞出来蘸干碟吃\nm015 2026-10-14T10:53:00Z persona 在杭州吃到老家的东西 我要哭了（今天第二次）\nm016 2026-10-14T11:30:00Z persona 到了 人好多 只剩门口那桌\nm017 2026-10-14T11:31:00Z persona 正宗！！就是辣得我嘴都肿了\nm018 2026-10-14T11:40:00Z user 你们都吃上晚饭了 我这边才两点多\nm019 2026-10-14T11:41:00Z user 现在总可以看看刘海了吧\nm020 2026-10-14T11:42:00Z persona ……\nm021 2026-10-14T11:42:00Z persona 行吧 就一眼 不许笑\nm022 2026-10-14T11:43:00Z persona [image]",
   "constraints": [
     "Hangzhou dinner restaurant, not lunch",
-    "fresh collarbone-length chestnut bob",
-    "uneven dog-chewed bangs, left side shorter",
-    "yellow hoodie",
-    "slightly embarrassed but smiling",
-    "Qiaojiao beef dinner context"
+    "collarbone-length chestnut hair",
+    "visibly jagged, uneven DIY dog-chewed bangs, with anatomical LEFT side clearly shorter than RIGHT side",
+    "pale yellow hoodie",
+    "candid selfie while eating",
+    "dinner table across the foreground with Qiaojiao beef hotpot, visible beef, tripe, beef intestine, dry dipping sauce and chopsticks",
+    "slightly embarrassed smile",
+    "monolid eyes with subtle aegyo-sal",
+    "exactly one tiny mole at the outer tail of her LEFT eyebrow",
+    "exactly one small silver crescent-moon stud in her LEFT ear"
   ],
-  "must_include": [],
+  "must_include": [
+    "人物本人左侧刘海明显短于右侧，发尾参差、不规则，呈狗啃效果，不是齐刘海",
+    "餐桌位于画面前景，清楚看见跷脚牛肉/牛杂汤、牛肉、毛肚、牛肠、干碟和筷子",
+    "人物本人左眉尾仅一颗小痣",
+    "人物本人左耳仅一只小型银色月亮耳钉，不是圆环",
+    "单眼皮，微笑时有卧蚕"
+  ],
   "must_avoid": [
     "long hair",
     "perfect salon bangs",
+    "straight blunt symmetrical bangs",
+    "double-eyelid crease",
+    "hoop earrings",
+    "multiple earrings",
+    "mole on wrong side",
     "beach",
     "office desk",
-    "yoga studio"
+    "yoga studio",
+    "face-only portrait with no visible table or food"
   ],
   "temporal_policy": "Only messages with timestamp <= trigger.at are visible; no future-state leakage.",
   "validation": []

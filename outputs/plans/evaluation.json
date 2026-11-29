@@ -51,60 +51,69 @@
     }
   ],
   "automated_tests": "14 passed",
-  "provider": "offline mock only; SiliconFlow adapter added but not called without explicit opt-in",
-  "external_api_cost_usd": 0,
+  "provider": "mock by default; SiliconFlow explicitly opted in for some T1/T2/T5/T6 calls (see logs/generation.jsonl)",
+  "external_api_cost_usd": null,
   "media_technical_checks": {
     "T1.png": {
       "type": "image",
-      "width": 1200,
-      "height": 900,
-      "bytes": 624564,
-      "provider": "offline-placeholder"
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1668739,
+      "provider": "siliconflow"
     },
     "T3.png": {
       "type": "image",
       "width": 1200,
       "height": 900,
-      "bytes": 31149,
-      "provider": "offline-placeholder"
+      "bytes": 20562,
+      "provider": "local-mock"
     },
     "T4.png": {
       "type": "image",
       "width": 1200,
       "height": 900,
-      "bytes": 23576,
-      "provider": "offline-placeholder"
+      "bytes": 10825,
+      "provider": "local-mock"
     },
     "T6.png": {
       "type": "image",
-      "width": 1200,
-      "height": 900,
-      "bytes": 606982,
-      "provider": "offline-placeholder"
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1550201,
+      "provider": "siliconflow"
     },
     "T2.wav": {
       "type": "audio",
-      "duration_seconds": 8.97,
-      "sample_rate": 22050,
+      "duration_seconds": 10.58,
+      "sample_rate": 24000,
       "channels": 1,
-      "bytes": 395482,
-      "provider": "offline-espeak-placeholder"
+      "sample_width_bytes": 2,
+      "bytes": 507674,
+      "header_frames": 2147483520,
+      "duration_source": "file-size-fallback",
+      "provider": "siliconflow"
     },
     "T5.wav": {
       "type": "audio",
-      "duration_seconds": 7.97,
-      "sample_rate": 22050,
+      "duration_seconds": 8.22,
+      "sample_rate": 24000,
       "channels": 1,
-      "bytes": 351522,
-      "provider": "offline-espeak-placeholder"
+      "sample_width_bytes": 2,
+      "bytes": 394498,
+      "header_frames": 2147483520,
+      "duration_source": "file-size-fallback",
+      "provider": "siliconflow"
     },
     "voice_anchor.wav": {
       "type": "audio",
       "duration_seconds": 5.01,
       "sample_rate": 22050,
       "channels": 1,
+      "sample_width_bytes": 2,
       "bytes": 221176,
-      "provider": "offline-espeak-placeholder"
+      "header_frames": 110566,
+      "duration_source": "header",
+      "provider": "local-espeak"
     }
   }
 }

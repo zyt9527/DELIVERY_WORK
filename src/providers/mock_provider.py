@@ -1,5 +1,5 @@
 from __future__ import annotations
-import subprocess, time
+import shutil, subprocess, sys, time
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ROOT=Path(__file__).resolve().parents[2]; ANCHOR=ROOT/'outputs/portraits/chen_ning_anchor.png'; FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
@@ -28,6 +28,16 @@ def generate_image(plan:dict,path:Path)->dict:
 def generate_voice(plan:dict,path:Path)->dict:
     start=time.time(); path.parent.mkdir(parents=True,exist_ok=True); script=plan.get('say') or ''
     if not script: raise ValueError('Voice trigger has no say text')
-    speed='200' if plan['trigger']=='T2' else '195'; pitch='58' if plan['trigger']=='T2' else '43'
-    subprocess.run(['espeak','-v','zh','-s',speed,'-p',pitch,'-a','165','-w',str(path),script],check=True,capture_output=True)
-    return {"provider":"local-espeak","model":"espeak-zh","elapsed_ms":round((time.time()-start)*1000),"cost_usd":0,"seed":None,"status":"synthetic-placeholder","script":script}
+    if sys.platform=='darwin' and shutil.which('say'):
+        voice='Tingting' if plan.get('trigger')=='T2' else 'Meijia'
+        rate='200' if plan.get('trigger')=='T2' else '195'
+        try:
+            subprocess.run(['say','-v',voice,'-r',rate,'--data-format=LEI16@22050','-o',str(path),script],check=True,capture_output=True)
+        except subprocess.CalledProcessError:
+            subprocess.run(['say','-r',rate,'--data-format=LEI16@22050','-o',str(path),script],check=True,capture_output=True)
+        provider,model='local-say',f'macos-say-{voice}'
+    else:
+        speed='200' if plan.get('trigger')=='T2' else '195'; pitch='58' if plan.get('trigger')=='T2' else '43'
+        subprocess.run(['espeak','-v','zh','-s',speed,'-p',pitch,'-a','165','-w',str(path),script],check=True,capture_output=True)
+        provider,model='local-espeak','espeak-zh'
+    return {"provider":provider,"model":model,"elapsed_ms":round((time.time()-start)*1000),"cost_usd":0,"seed":None,"status":"synthetic-placeholder","script":script}
