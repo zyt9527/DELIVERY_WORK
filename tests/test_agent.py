@@ -95,3 +95,21 @@ def test_siliconflow_tts_adapter_uses_preset_voice_and_exact_script(monkeypatch,
     assert plan['say'] in captured['payload']['input']
     assert out.read_bytes()==b'RIFF-fake-wav'
     assert meta['request_id']=='tts-test-trace'
+
+def test_siliconflow_voice_anchor_uses_same_preset(monkeypatch, tmp_path):
+    from src.providers import siliconflow_provider as sf
+    class Resp:
+        ok=True
+        content=b'RIFF-anchor'
+        headers={'x-siliconcloud-trace-id':'anchor-trace'}
+        text=''
+    captured={}
+    def post(url, **kwargs): captured.update(url=url, payload=kwargs['json']); return Resp()
+    monkeypatch.setattr(sf, 'API_KEY', 'test-key')
+    monkeypatch.setattr(sf.requests, 'post', post)
+    out=tmp_path/'voice_anchor.wav'
+    meta=sf.generate_voice_anchor(out)
+    assert captured['payload']['voice']==sf.TTS_VOICE
+    assert captured['payload']['response_format']=='wav'
+    assert out.read_bytes()==b'RIFF-anchor'
+    assert meta['status'].startswith('api-generated')

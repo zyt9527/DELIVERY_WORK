@@ -37,6 +37,7 @@ export SILICONFLOW_TTS_VOICE='FunAudioLLM/CosyVoice2-0.5B:anna'
 先核对账户余额、模型可用性与单次价格，再运行单项小样：
 
 ```bash
+python -m src.agent.cli --voice-anchor --provider siliconflow
 python -m src.agent.cli --trigger T2 --provider siliconflow
 python -m src.agent.cli --trigger T1 --provider siliconflow
 ```
@@ -47,7 +48,7 @@ python -m src.agent.cli --trigger T1 --provider siliconflow
 python -m src.agent.cli --all --sales --provider siliconflow
 ```
 
-SiliconFlow 图像模型通过 `images/generations` 生成；T1/T3/T6 将项目内纯文字生成的合成定妆照作为 image-to-image 参考输入（具体能力取决于所选模型是否支持图像变体）。T6 要求模型留白纸，随后程序叠加精确字样；仍需人工检查纸张位置、透视和可读性。T2/T5 使用 CosyVoice2 的系统预置女声 `anna`，并在合成指令中描述四川口音、赶路情绪或唱 K 后沙哑状态；未使用任何真人录音或动态音色克隆。
+SiliconFlow 图像模型通过 `images/generations` 生成；T1/T3/T6 将项目内纯文字生成的合成定妆照作为 image-to-image 参考输入（具体能力取决于所选模型是否支持图像变体）。T6 要求模型留白纸，随后程序叠加精确字样；仍需人工检查纸张位置、透视和可读性。T2/T5 使用 CosyVoice2 的系统预置女声 `anna`，并在合成指令中描述四川口音、赶路情绪或唱 K 后沙哑状态；`--voice-anchor --provider siliconflow` 可生成同一预置音色的短参考音；未使用任何真人录音或动态音色克隆。
 
 ## 3. 安全与费用
 

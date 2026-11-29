@@ -15,8 +15,19 @@ def main():
     ap.add_argument('--data-dir',type=Path,default=DATA)
     ap.add_argument('--sales',action='store_true',help='emit additional sales scenario decisions')
     ap.add_argument('--provider',choices=['mock','siliconflow'],default='mock',help='mock is zero-cost default; siliconflow explicitly calls paid APIs')
-    args=ap.parse_args(); ids=[args.trigger] if args.trigger else [f'T{i}' for i in range(1,7)]
+    ap.add_argument('--voice-anchor',action='store_true',help='generate a short voice anchor using the selected provider')
+    args=ap.parse_args(); ids=[args.trigger] if args.trigger else ([] if args.voice_anchor else [f'T{i}' for i in range(1,7)])
     log=ROOT/'logs/generation.jsonl'; log.parent.mkdir(parents=True,exist_ok=True)
+    if args.voice_anchor:
+        if args.dry_run: print('VOICE_ANCHOR: dry-run (no provider call)')
+        else:
+            if args.provider == 'siliconflow': meta=sf.generate_voice_anchor(OUT/'audio'/'voice_anchor_siliconflow.wav')
+            else:
+                from src.providers.mock_provider import generate_voice
+                meta=generate_voice({'trigger':'T2','say':'嗨，我是柠柠。今天天气不错，等下下班去吃点好吃的。'},OUT/'audio'/'voice_anchor_mock.wav')
+            row={'trigger':'VOICE_ANCHOR','kind':'voice_reference','mode':'generate','output':str((OUT/'audio'/('voice_anchor_siliconflow.wav' if args.provider=='siliconflow' else 'voice_anchor_mock.wav')).relative_to(ROOT)),**meta}
+            with log.open('a',encoding='utf-8') as f: f.write(json.dumps(row,ensure_ascii=False)+'\n')
+            print('VOICE_ANCHOR:', row.get('output','outputs/audio/voice_anchor_siliconflow.wav' if args.provider=='siliconflow' else 'outputs/audio/voice_anchor_mock.wav'))
     for tid in ids:
         plan=build_plan(tid,args.data_dir); issues=validate_plan(plan); plan['validation']=issues
         write_json(OUT/'plans'/f'{tid}.json',plan)

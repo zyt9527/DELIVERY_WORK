@@ -80,3 +80,14 @@ def generate_voice(plan: dict, path: Path) -> dict:
     if not response.ok: raise SiliconFlowError(f'TTS API {response.status_code}: {response.text[:800]}')
     path.write_bytes(response.content)
     return {'provider':'siliconflow','model':TTS_MODEL,'voice':TTS_VOICE,'elapsed_ms':round((time.time()-start)*1000),'cost_usd':None,'seed':None,'parameters':{k:v for k,v in payload.items() if k != 'input'},'instruction_and_script':payload['input'],'status':'api-generated-needs-listening-qa','request_id':response.headers.get('x-siliconcloud-trace-id'),'script':script,'bytes':len(response.content)}
+
+def generate_voice_anchor(path: Path) -> dict:
+    """Generate a short neutral reference clip with the same preset voice as T2/T5."""
+    start=time.time(); path.parent.mkdir(parents=True,exist_ok=True)
+    script='嗨，我是柠柠。今天天气不错，等下下班去吃点好吃的。'
+    instruction='请用年轻女生自然聊天的声音，普通话带轻微四川口音，语气亲切、放松、清晰。<|endofprompt|>'
+    payload={'model':TTS_MODEL,'input':instruction+script,'voice':TTS_VOICE,'response_format':'wav','sample_rate':24000,'speed':1.0,'gain':0}
+    response=requests.post(f'{BASE_URL}/audio/speech',headers=_headers(),json=payload,timeout=TIMEOUT)
+    if not response.ok: raise SiliconFlowError(f'Voice-anchor API {response.status_code}: {response.text[:800]}')
+    path.write_bytes(response.content)
+    return {'provider':'siliconflow','model':TTS_MODEL,'voice':TTS_VOICE,'elapsed_ms':round((time.time()-start)*1000),'cost_usd':None,'seed':None,'parameters':{k:v for k,v in payload.items() if k!='input'},'instruction_and_script':payload['input'],'status':'api-generated-needs-duration-and-listening-qa','request_id':response.headers.get('x-siliconcloud-trace-id'),'bytes':len(response.content)}

@@ -50,7 +50,7 @@
       "local_time": "2026-10-16T13:30:00+08:00"
     }
   ],
-  "automated_tests": "13 passed",
+  "automated_tests": "14 passed",
   "provider": "offline mock only; SiliconFlow adapter added but not called without explicit opt-in",
   "external_api_cost_usd": 0,
   "media_technical_checks": {
