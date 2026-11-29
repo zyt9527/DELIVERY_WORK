@@ -1,42 +1,79 @@
 # Chen Ning Multimodal Continuity Agent
 
-A runnable interview take-home implementation for the fictional persona in `材料/`. It separates **temporal memory and task planning** from media generation so an interviewer can swap the input materials and run the planner without any model/API credentials.
+面向 AI Agent 工程师多模态生成笔试题的可运行交付工程。核心原则是：**先做时间隔离与任务规划，再调用媒体 Provider；生成调用显式 opt-in，默认离线零费用。**
 
-## Quick start
+## 1. 快速开始（零费用）
 
-Requirements: Python 3.10+, Pillow, pytest; optional local `espeak` with Mandarin voice for WAV generation.
+Python 3.10+：
 
 ```bash
 python -m pip install -r requirements.txt
-# Read inputs only, no generation service calls; recompute T1-T6 plans
-python -m src.agent.cli --dry-run --all
-# Generate local demonstration assets (offline, zero API cost)
-python -m src.agent.cli --all --sales
-# One trigger only
-python -m src.agent.cli --trigger T3
-# Tests
-pytest -q
+python -m src.agent.cli --dry-run --all --sales  # 只读材料，不调用模型
+python -m src.agent.cli --all --sales             # 本地 mock 媒体，不产生 API 费用
+python -m pytest -q
 ```
 
-Use `--data-dir /path/to/new/materials` to test another candidate pack with the same filenames/schema. `--dry-run` never invokes an image/audio generator. Each plan is written to `outputs/plans/`; generation events append to `logs/generation.jsonl`.
+换材料时保持 `材料/` 下的 JSON/JSONL 文件结构：
 
-## Important honesty note about media
+```bash
+python -m src.agent.cli --dry-run --all --data-dir /path/to/new/materials
+```
 
-`outputs/portraits/chen_ning_anchor.png` is a synthetic character anchor created from text only. The local provider is a **reproducible offline fallback**, not a production photorealistic diffusion/TTS stack: images other than the anchor are illustrative Pillow composites and audio is eSpeak Mandarin. They are explicitly labelled as mock/placeholder in logs and report. Do not present them as final high-fidelity media. To reach production quality, implement the provider interface with an image model supporting reference-image conditioning and a licensed preset Mandarin voice with voice-style controls; no real-person photos or voice cloning are used.
+## 2. 可选 SiliconFlow Provider
 
-## Architecture
+工程已集成硅基流动图像生成与 CosyVoice2 TTS 适配器。**不会自动消耗付费 API 余额**；默认 Provider 是 `mock`，只有明确传 `--provider siliconflow` 才发起云端请求。
 
-- `src/agent/core.py`: parses JSON/JSONL, converts UTC to persona-local time, enforces a hard `message.at <= trigger.at` boundary, builds per-trigger plans and checks invariants.
-- `src/providers/mock_provider.py`: offline media provider; replaceable behind two small functions.
-- `src/agent/sales.py`: catalog-grounded decisions for the Casa Lume exercise.
-- `src/agent/cli.py`: orchestration, output persistence and JSONL telemetry.
-- `tests/`: temporal isolation, timezone, promise, material swap and sales truthfulness checks.
+在本机设置环境变量（不要把真实 Key 写入仓库、聊天或日志）：
 
-## Known constraints / next production step
+```bash
+export SILICONFLOW_API_KEY='你的硅基流动 API Key'
+export SILICONFLOW_BASE_URL='https://api.siliconflow.cn/v1'
+# 可选：按控制台当前可用模型调整
+export SILICONFLOW_IMAGE_MODEL='Kwai-Kolors/Kolors'
+export SILICONFLOW_TTS_MODEL='FunAudioLLM/CosyVoice2-0.5B'
+export SILICONFLOW_TTS_VOICE='FunAudioLLM/CosyVoice2-0.5B:anna'
+```
 
-1. The provided material has no identity photo or voice sample; identity is defined from text and a synthetic anchor. Child T3 likeness is therefore an artistic continuity target, not biometric identity verification.
-2. T6's paper text is composited after image generation to guarantee exact spelling.
-3. Production image QA should add face-embedding similarity against the synthetic anchor, OCR for required text, and a VLM scene/temporal checklist. Production voice QA should add ASR transcript match, duration, loudness and pitch/roughness checks.
-4. Cost and latency in local logs are actual local process measurements and zero external API fees; no cloud API calls are made by this fallback.
+先核对账户余额、模型可用性与单次价格，再运行单项小样：
 
-The voice reference is `outputs/audio/voice_anchor.wav` (about 5 seconds, synthetic eSpeak preset; not a cloned speaker). On Linux install eSpeak with `apt install espeak`; on macOS use `brew install espeak`.
+```bash
+python -m src.agent.cli --trigger T2 --provider siliconflow
+python -m src.agent.cli --trigger T1 --provider siliconflow
+```
+
+确认结果和费用后，再分别执行 T3、T4、T5、T6，最后执行：
+
+```bash
+python -m src.agent.cli --all --sales --provider siliconflow
+```
+
+SiliconFlow 图像模型通过 `images/generations` 生成；T1/T3/T6 将项目内纯文字生成的合成定妆照作为 image-to-image 参考输入（具体能力取决于所选模型是否支持图像变体）。T6 要求模型留白纸，随后程序叠加精确字样；仍需人工检查纸张位置、透视和可读性。T2/T5 使用 CosyVoice2 的系统预置女声 `anna`，并在合成指令中描述四川口音、赶路情绪或唱 K 后沙哑状态；未使用任何真人录音或动态音色克隆。
+
+## 3. 安全与费用
+
+- `.env.example` 仅是配置模板；真实 API Key 只放在本机环境变量。
+- 默认 `--provider mock`，绝不因环境里恰好存在 Key 就调用付费服务。
+- 云端日志记录模型、Provider、耗时、seed、Trace ID、语音音色与脚本；费用字段为 `null`，因为本地无法可靠推算平台实时价格，需以硅基流动控制台账单为准。
+- 题目要求素材不得公开；不要把该仓库设为公开仓库。
+- 输出图片带有 AI 生成来源标识/水印策略应遵循平台规则；本项目不通过去水印规避来源标识。
+
+## 4. 架构
+
+- `src/agent/core.py`：材料解析、UTC 截断、时区换算、任务规划和硬规则校验。
+- `src/providers/mock_provider.py`：零费用离线演示 Provider。
+- `src/providers/siliconflow_provider.py`：可选云端图像/TTS Provider。
+- `src/agent/sales.py`：Casa Lume 销售附加题事实约束。
+- `src/agent/cli.py`：编排、输出落盘、JSONL 调用日志。
+- `tests/`：时间泄漏、时区、承诺、材料替换、销售事实和 Provider 配置测试。
+
+## 5. 重要质量边界
+
+离线输出是流程验证素材，不等同于生产级照片或自然语音。云端 Provider 已接通调用代码，但当前执行环境没有注入用户的 API Key，因此没有发起付费请求，也没有声称已验证云端生成效果。即使使用同一张合成参考图与相同 seed，图像模型也不能保证严格的人脸身份一致；需对 T1/T6 做人工对照审核，必要时增加支持强参考图/编辑的模型或人工筛选。儿童 T3 是基于虚构成人角色描述的儿童化艺术呈现，不具备生物识别级身份验证。
+
+## 6. 文件说明
+
+- `outputs/plans/`：T1-T6 规划 JSON 与评测结果。
+- `outputs/images/`、`outputs/audio/`：离线媒体示例。
+- `outputs/rejected/`：三个否决样例。
+- `logs/generation.jsonl`：离线运行与生成调用记录。
+- `docs/technical_report.md`：设计、评测、限制与升级路线。

@@ -3,7 +3,8 @@ import argparse,json,time,sys
 from pathlib import Path
 from .core import build_plan,validate_plan,DATA,OUT
 from .sales import sales_decisions
-from src.providers.mock_provider import generate_image,generate_voice
+from src.providers.mock_provider import generate_image as mock_image,generate_voice as mock_voice
+from src.providers import siliconflow_provider as sf
 ROOT=Path(__file__).resolve().parents[2]
 def write_json(path,obj): path.parent.mkdir(parents=True,exist_ok=True); path.write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf-8')
 def main():
@@ -13,6 +14,7 @@ def main():
     ap.add_argument('--all',action='store_true',help='process T1-T6 (default)')
     ap.add_argument('--data-dir',type=Path,default=DATA)
     ap.add_argument('--sales',action='store_true',help='emit additional sales scenario decisions')
+    ap.add_argument('--provider',choices=['mock','siliconflow'],default='mock',help='mock is zero-cost default; siliconflow explicitly calls paid APIs')
     args=ap.parse_args(); ids=[args.trigger] if args.trigger else [f'T{i}' for i in range(1,7)]
     log=ROOT/'logs/generation.jsonl'; log.parent.mkdir(parents=True,exist_ok=True)
     for tid in ids:
@@ -21,10 +23,16 @@ def main():
         row={'trigger':tid,'at_utc':plan['at_utc'],'kind':plan['kind'],'validation':issues,'mode':'dry-run' if args.dry_run else 'generate'}
         if not args.dry_run:
             t0=time.time()
+            use_sf = args.provider == 'siliconflow'
+            if args.provider == 'siliconflow' and not sf.configured():
+                raise RuntimeError('SiliconFlow provider selected but SILICONFLOW_API_KEY is missing. See .env.example.')
+            image_fn = sf.generate_image if use_sf else mock_image
+            voice_fn = sf.generate_voice if use_sf else mock_voice
             if plan['kind']=='image':
-                path=OUT/'images'/f'{tid}.png'; meta=generate_image(plan,path)
+                path=OUT/'images'/f'{tid}.png'; meta=image_fn(plan,path)
             else:
-                path=OUT/'audio'/f'{tid}.wav'; meta=generate_voice(plan,path)
+                path=OUT/'audio'/f'{tid}.wav'; meta=voice_fn(plan,path)
+            row['provider_mode'] = 'siliconflow' if use_sf else 'mock'
             row.update(meta); row['output']=str(path.relative_to(ROOT)); row['pipeline_elapsed_ms']=round((time.time()-t0)*1000)
         with log.open('a',encoding='utf-8') as f: f.write(json.dumps(row,ensure_ascii=False)+'\n')
         print(f"{tid}: {plan['kind']} @ {plan['at_local']} | {'DRY-RUN' if args.dry_run else row.get('output')} | issues={len(issues)}")

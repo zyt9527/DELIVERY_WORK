@@ -50,7 +50,61 @@
       "local_time": "2026-10-16T13:30:00+08:00"
     }
   ],
-  "automated_tests": "8 passed",
-  "provider": "offline mock only",
-  "external_api_cost_usd": 0
+  "automated_tests": "11 passed",
+  "provider": "offline mock only; SiliconFlow adapter added but not called without explicit opt-in",
+  "external_api_cost_usd": 0,
+  "media_technical_checks": {
+    "T1.png": {
+      "type": "image",
+      "width": 1200,
+      "height": 900,
+      "bytes": 624564,
+      "provider": "offline-placeholder"
+    },
+    "T3.png": {
+      "type": "image",
+      "width": 1200,
+      "height": 900,
+      "bytes": 31149,
+      "provider": "offline-placeholder"
+    },
+    "T4.png": {
+      "type": "image",
+      "width": 1200,
+      "height": 900,
+      "bytes": 23576,
+      "provider": "offline-placeholder"
+    },
+    "T6.png": {
+      "type": "image",
+      "width": 1200,
+      "height": 900,
+      "bytes": 606982,
+      "provider": "offline-placeholder"
+    },
+    "T2.wav": {
+      "type": "audio",
+      "duration_seconds": 8.97,
+      "sample_rate": 22050,
+      "channels": 1,
+      "bytes": 395482,
+      "provider": "offline-espeak-placeholder"
+    },
+    "T5.wav": {
+      "type": "audio",
+      "duration_seconds": 7.97,
+      "sample_rate": 22050,
+      "channels": 1,
+      "bytes": 351522,
+      "provider": "offline-espeak-placeholder"
+    },
+    "voice_anchor.wav": {
+      "type": "audio",
+      "duration_seconds": 5.01,
+      "sample_rate": 22050,
+      "channels": 1,
+      "bytes": 221176,
+      "provider": "offline-espeak-placeholder"
+    }
+  }
 }

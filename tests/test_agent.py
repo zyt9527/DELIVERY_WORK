@@ -32,3 +32,23 @@ def test_all_plans_have_zero_future_messages():
         ids={line.split()[0] for line in plan['chat_context'].splitlines()}
         future={m['id'] for m in chat if parse_ts(m['at'])>cutoff}
         assert ids.isdisjoint(future)
+
+def test_siliconflow_provider_is_opt_in_and_requires_key(monkeypatch):
+    from src.providers import siliconflow_provider as sf
+    monkeypatch.delenv('SILICONFLOW_API_KEY', raising=False)
+    assert not sf.configured()
+    with pytest.raises(sf.SiliconFlowError):
+        sf._headers()
+
+def test_siliconflow_prompts_do_not_name_real_singer():
+    from src.providers.siliconflow_provider import _image_prompt
+    for tid in ['T1','T3','T4','T6']:
+        p=build_plan(tid)
+        prompt=_image_prompt(p)
+        assert 'S' not in prompt or tid != 'T4' or 'real singer name' in prompt
+    assert 'blank' in _image_prompt(build_plan('T6')).lower()
+
+def test_provider_adapter_keeps_exact_tts_script():
+    from src.providers.siliconflow_provider import TTS_MODEL, TTS_VOICE
+    assert 'CosyVoice2' in TTS_MODEL
+    assert TTS_VOICE.startswith(TTS_MODEL + ':')

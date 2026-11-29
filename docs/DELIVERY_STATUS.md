@@ -1,14 +1,15 @@
 # Delivery status
 
-- [x] Read and normalize all supplied material.
-- [x] Implemented dry-run planning for T1–T6 with strict UTC cutoff.
-- [x] Implemented offline image/audio provider and logs.
-- [x] Created synthetic persona anchor, two voice clips and voice reference under 10 seconds.
-- [x] Created 3 rejected samples with explanations.
-- [x] Implemented Casa Lume sales decisions.
-- [x] Added technical report, README, tests and evaluation summary.
-- [x] Verified 8 automated tests pass; T2/T5 voice clips are under 10 seconds.
+- [x] Read supplied brief and structured materials.
+- [x] Implemented T1-T6 dry-run planning with strict UTC cutoff and timezone conversion.
+- [x] Implemented offline zero-cost media provider and JSONL logs.
+- [x] Added optional SiliconFlow image generation adapter with synthetic reference-image input where supported.
+- [x] Added optional SiliconFlow CosyVoice2 TTS adapter using system preset voice `anna` (no voice cloning).
+- [x] Made paid provider explicit opt-in; default remains mock to protect zero-budget requirement.
+- [x] Added environment-based API key configuration; no secrets committed.
+- [x] Added sales fact constraints, technical report, README and 11 tests.
+- [x] Verified 11/11 tests pass in the working environment.
 
-## Important quality caveat
+## Not yet verified
 
-This is a runnable engineering baseline and a complete offline demonstration, not yet production-grade photorealistic media. The image provider uses Pillow illustrative compositions for T3/T4 and reuses the synthetic portrait anchor for adult scenes; the audio uses eSpeak. A real reference-conditioned image service and a licensed preset TTS voice are needed to meet the brief's high-fidelity “same person / same voice” bar. No real person's photo or recording was used.
+No SiliconFlow API key was available in this execution environment, so no paid API call was made. The cloud adapter is implemented but requires the user's local key and a small single-trigger smoke test. Cloud image likeness, voice naturalness, provider costs and latency are therefore not claimed as tested. The current local outputs remain illustrative fallback assets.
